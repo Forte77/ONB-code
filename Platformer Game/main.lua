@@ -34,7 +34,7 @@ function love.load()
     
     platforms = {}
 
-    loadMap()
+    loadMap("level1")
 end
 function love.update(dt)
     world:update(dt)
@@ -62,6 +62,9 @@ function love.keypressed(key)
             player:applyLinearImpulse(0,-4000)
         end
     end
+    if key == 'r' then
+        loadMap("level2")
+    end
 end
 -- open source library for animations. anim8
 
@@ -82,9 +85,28 @@ function spawnPlatform(x,y,w,h)
         table.insert(platforms,platform)
 end
 
+function destroyAll()
+    local i = #platforms
+    while i > -1 do -- iterates through every platform and deletes it
+        if platforms[i] ~= nil then
+            platforms[i]:destroy()
+        end
+        table.remove(platforms, i)
+        i = i - 1
+    end
+    local i = #enemies
+    while i > -1 do -- iterates through every platform and deletes it
+        if enemies[i] ~= nil then
+            enemies[i]:destroy()
+        end
+        table.remove(enemies, i)
+        i = i - 1
+    end
+end
 -- loading map
-function loadMap()
-    gameMap = sti('maps/level1.lua')
+function loadMap(mapName)
+    destroyAll()
+    gameMap = sti("maps/".. mapName ..".lua")
     for i, obj in pairs(gameMap.layers["Platforms"].objects) do
         spawnPlatform(obj.x,obj.y,obj.width,obj.height)
     end
